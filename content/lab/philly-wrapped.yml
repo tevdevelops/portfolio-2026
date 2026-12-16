@@ -1,0 +1,8 @@
+name: Philly Wrapped ’26
+blurb: Your 2026 Philadelphia Marathon, played back as a Wrapped-style story. All 16,636 finishers as a falling dot field, a race replay you can scrub, and a pace-compare chart you can poke at.
+path: /lab/philly-wrapped
+year: 2026
+stack: [Vue, Nuxt, PixiJS, GSAP, TypeScript, Vercel Blob]
+status: live
+preview: philly-wrapped
+order: 1

@@ -36,7 +36,7 @@ export default defineNuxtConfig({
       ],
     },
   },
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/lab-fonts.css'],
   runtimeConfig: {
     public: {
       // Canonical origin for absolute URLs in link previews. The apex domain redirects to www.

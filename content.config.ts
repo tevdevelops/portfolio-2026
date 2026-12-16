@@ -1,6 +1,6 @@
 import { defineCollection, defineContentConfig, z } from '@nuxt/content'
 
-// Vocabulary (Case Study, Chapter, Project, Role, Post): see GLOSSARY.md.
+// Vocabulary (Case Study, Chapter, Project, Experiment, Lab, Role, Post): see GLOSSARY.md.
 const yearMonth = z.string().regex(/^\d{4}-\d{2}$/, 'Use YYYY-MM')
 
 export default defineContentConfig({
@@ -32,6 +32,22 @@ export default defineContentConfig({
         year: z.number().optional(),
         stack: z.array(z.string()),
         links: z.array(z.object({ label: z.string(), url: z.string().url() })),
+        order: z.number(),
+      }),
+    }),
+    experiments: defineCollection({
+      type: 'data',
+      source: 'lab/*.yml',
+      schema: z.object({
+        name: z.string(),
+        blurb: z.string(),
+        path: z.string().startsWith('/lab/'),
+        year: z.number(),
+        stack: z.array(z.string()),
+        status: z.enum(['live', 'in-progress']),
+        // Which live preview the Lab card plays; one component per Experiment.
+        preview: z.enum(['philly-wrapped']),
+        caseStudy: z.string().optional(),
         order: z.number(),
       }),
     }),

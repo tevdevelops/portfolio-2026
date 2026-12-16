@@ -4,6 +4,8 @@ import type { PublicStory } from '#shared/philly/types'
 export const PHILLY_HOME = '/lab/philly-wrapped'
 /** Tevin's bib, for the "Watch mine" path. */
 export const MY_BIB = 21928
+/** Tevin's chip time, so the Lab preview can mark his dot without an API call. */
+export const MY_CHIP_SECONDS = 17321
 
 export function storyPath(bib: number) {
   return `${PHILLY_HOME}/2026/${bib}`

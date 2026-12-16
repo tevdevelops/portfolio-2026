@@ -67,7 +67,7 @@ onBeforeUnmount(() => ctx?.revert())
     </div>
 
     <footer class="land-foot">
-      <NuxtLink to="/">← tevdevelops</NuxtLink>
+      <NuxtLink to="/lab">← lab</NuxtLink>
       <span>Results from public MyChipTime data. Not affiliated with the race.</span>
     </footer>
   </div>

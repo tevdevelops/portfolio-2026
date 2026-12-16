@@ -13,14 +13,6 @@ useHead({ htmlAttrs: { class: 'lab' } })
 </template>
 
 <style>
-@font-face {
-  font-family: 'Anybody';
-  src: url('/lab-assets/philly-wrapped/fonts/Anybody-Variable.ttf') format('truetype');
-  font-weight: 100 900;
-  font-stretch: 50% 150%;
-  font-display: swap;
-}
-
 .lab-root {
   --pw-orange: #ff5a1f;
   --pw-cobalt: #1d3bff;

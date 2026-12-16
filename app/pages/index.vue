@@ -11,6 +11,8 @@ const { data: studies } = await useAsyncData('home-case-studies', () =>
     .all())
 const { data: projects } = await useAsyncData('home-projects', () =>
   queryCollection('projects').order('order', 'ASC').all())
+const { data: latestExperiment } = await useAsyncData('home-lab', () =>
+  queryCollection('experiments').order('year', 'DESC').order('order', 'ASC').first())
 
 useSiteSeo({ description: site.value?.headline ?? 'Senior frontend engineer in Philadelphia.' })
 </script>
@@ -55,6 +57,11 @@ useSiteSeo({ description: site.value?.headline ?? 'Senior frontend engineer in P
         <ul>
           <ProjectRow v-for="p in projects" :key="p.name" :project="p" />
         </ul>
+      </section>
+
+      <section v-if="latestExperiment" class="px-6 pb-10 md:px-10" aria-labelledby="lab-heading">
+        <h2 id="lab-heading" class="mb-6 font-mono text-xs text-muted uppercase">From the lab</h2>
+        <LabExperimentRow :experiment="latestExperiment" />
       </section>
 
       <footer class="border-t border-rule px-6 py-10 font-mono text-xs text-muted md:px-10">

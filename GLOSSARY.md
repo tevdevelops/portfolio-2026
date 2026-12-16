@@ -19,8 +19,12 @@ A short summary (blurb, stack, links, year) of a smaller or older piece of work.
 _Avoid_: Portfolio item, side project (unless it is one)
 
 **Experiment**:
-A self-contained interactive piece that lives under `/lab` with its own full-bleed layout and look (for example, Philly Wrapped). It belongs to no Role. A Personal Case Study may write it up.
+A self-contained interactive piece that lives under `/lab` with its own full-bleed layout and look (for example, Philly Wrapped). It belongs to no Role and is listed in the Lab. A Personal Case Study may write it up.
 _Avoid_: Demo, toy, lab piece
+
+**Lab**:
+The page at `/lab` that lists every Experiment as a card with a live preview.
+_Avoid_: Labs, playground
 
 **Earlier work**:
 The list of Projects shown on the home page.

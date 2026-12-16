@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { PERSONAS } from '#shared/philly/persona'
-import type { FieldData, RunnerStory } from '#shared/philly/types'
+import type { FieldData, PublicStory } from '#shared/philly/types'
 
-const props = defineProps<{ story: RunnerStory; field: FieldData | null }>()
+const props = defineProps<{ story: PublicStory; field: FieldData | null }>()
 const root = ref<HTMLElement | null>(null)
 
 const persona = computed(() => PERSONAS[props.story.persona!])

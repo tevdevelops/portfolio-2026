@@ -57,3 +57,9 @@ export interface FieldData {
   /** How many finishers got each persona. */
   personaCounts: Partial<Record<PersonaId, number>>
 }
+
+/**
+ * What the API sends to the browser: the race, not the person. Last name, age, city and
+ * state stay on the server; a compared runner's first name is blank too.
+ */
+export type PublicStory = Omit<RunnerStory, 'lastName' | 'city' | 'state' | 'age'>

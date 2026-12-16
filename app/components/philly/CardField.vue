@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { gsap } from 'gsap'
-import type { FieldData, RunnerStory } from '#shared/philly/types'
+import type { FieldData, PublicStory } from '#shared/philly/types'
 import FieldCanvas from './FieldCanvas.vue'
 import FieldHistogram from './FieldHistogram.vue'
 
-const props = defineProps<{ story: RunnerStory; field: FieldData | null }>()
+const props = defineProps<{ story: PublicStory; field: FieldData | null }>()
 const root = ref<HTMLElement | null>(null)
 const motion = useLabMotion()
 

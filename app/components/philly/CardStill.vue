@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
-import type { FieldData, RunnerStory } from '#shared/philly/types'
+import type { FieldData, PublicStory } from '#shared/philly/types'
 import { STORY_STATIC } from '~/composables/useStoryPlayer'
 
 /**
  * A card frozen in its final state and shrunk to fit its box, like a contact-sheet print.
  * It renders at phone size (390×693) and scales down, so the type keeps its proportions.
  */
-defineProps<{ component: Component; story: RunnerStory; field: FieldData | null }>()
+defineProps<{ component: Component; story: PublicStory; field: FieldData | null }>()
 provide(STORY_STATIC, true)
 
 const W = 390

@@ -1,6 +1,6 @@
 import { PERSONAS } from '#shared/philly/persona'
 import { formatClock } from '#shared/philly/time'
-import type { RunnerStory } from '#shared/philly/types'
+import type { PublicStory } from '#shared/philly/types'
 
 const W = 1080
 const H = 1920
@@ -17,7 +17,7 @@ function setFont(ctx: StretchCtx, weight: number, size: number, stretch: string,
 }
 
 /** Draws the story-sized share image (1080×1920) for a finisher. */
-export async function renderPoster(story: RunnerStory, url: string): Promise<Blob> {
+export async function renderPoster(story: PublicStory, url: string): Promise<Blob> {
   await Promise.all([
     document.fonts.load('900 100px Anybody'),
     document.fonts.load('500 40px "JetBrains Mono"'),

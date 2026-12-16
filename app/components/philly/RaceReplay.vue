@@ -7,9 +7,9 @@ import type { Application, Container as PixiContainer, Graphics as PixiGraphics,
 import { MARATHON_MILES, STORY_INDICES, CHECKPOINTS } from '#shared/philly/checkpoints'
 import { formatClock } from '#shared/philly/time'
 import { fillStorySplits, milesAt, type ReplayData } from '#shared/philly/toys'
-import type { RunnerStory } from '#shared/philly/types'
+import type { PublicStory } from '#shared/philly/types'
 
-const props = defineProps<{ story: RunnerStory }>()
+const props = defineProps<{ story: PublicStory }>()
 
 let replayPromise: Promise<ReplayData> | null = null
 const loadReplay = () => (replayPromise ??= $fetch<ReplayData>('/lab-assets/philly-wrapped/replay-2026.json'))

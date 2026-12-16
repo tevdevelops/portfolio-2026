@@ -3,9 +3,9 @@
 import { CHECKPOINTS, STORY_INDICES } from '#shared/philly/checkpoints'
 import { halfFade, PERSONAS, THRESHOLDS } from '#shared/philly/persona'
 import { formatClock, formatPace } from '#shared/philly/time'
-import type { RunnerStory } from '#shared/philly/types'
+import type { PublicStory } from '#shared/philly/types'
 
-const props = defineProps<{ story: RunnerStory; id: string }>()
+const props = defineProps<{ story: PublicStory; id: string }>()
 const s = computed(() => props.story)
 
 /** Per-stretch rows for the splits table. */
@@ -36,8 +36,7 @@ const fade = computed(() => halfFade(s.value.splits))
       <dl class="cd-grid">
         <div><dt>Bib</dt><dd>{{ s.bib }}</dd></div>
         <div><dt>Division</dt><dd>{{ divisionLabel(s.division) }}</dd></div>
-        <div><dt>From</dt><dd>{{ [s.city, s.state].filter(Boolean).join(', ') || '—' }}</dd></div>
-        <div><dt>Age</dt><dd>{{ s.age ?? '—' }}</dd></div>
+        <div><dt>Finishers in division</dt><dd>{{ fmt(s.totals.division) }}</dd></div>
       </dl>
     </template>
 

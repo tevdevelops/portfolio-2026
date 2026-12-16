@@ -1,5 +1,5 @@
 import { CHECKPOINTS, MARATHON_MILES, STORY_INDICES } from '#shared/philly/checkpoints'
-import type { RunnerStory } from '#shared/philly/types'
+import type { PublicStory } from '#shared/philly/types'
 
 export const PHILLY_HOME = '/lab/philly-wrapped'
 /** Tevin's bib, for the "Watch mine" path. */
@@ -21,7 +21,7 @@ export function genderLabel(gender: string) {
   return gender === 'F' ? 'women' : gender === 'M' ? 'men' : 'non-binary runners'
 }
 
-export function averagePace(story: RunnerStory) {
+export function averagePace(story: PublicStory) {
   return story.chipSeconds ? story.chipSeconds / MARATHON_MILES : null
 }
 
@@ -34,7 +34,7 @@ export interface Segment {
 }
 
 /** Pace for each stretch between story checkpoints the runner has times for. */
-export function segments(story: RunnerStory): Segment[] {
+export function segments(story: PublicStory): Segment[] {
   const out: Segment[] = []
   let prev = { miles: 0, t: 0 }
   for (const i of STORY_INDICES) {

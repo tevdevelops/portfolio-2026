@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // Recap header: who and how fast, plus save, share, replay and start over.
 import { formatClock } from '#shared/philly/time'
-import type { RunnerStory } from '#shared/philly/types'
+import type { PublicStory } from '#shared/philly/types'
 
-const props = defineProps<{ story: RunnerStory; tone?: 'light' | 'dark' }>()
+const props = defineProps<{ story: PublicStory; tone?: 'light' | 'dark' }>()
 defineEmits<{ replay: [] }>()
 const { status, saving, saveImage, copyLink } = useShareStory(() => props.story)
 </script>

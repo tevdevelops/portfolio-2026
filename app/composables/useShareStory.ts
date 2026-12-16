@@ -1,7 +1,7 @@
-import type { RunnerStory } from '#shared/philly/types'
+import type { PublicStory } from '#shared/philly/types'
 
 /** Save the story poster (share sheet on phones, download elsewhere) and copy the story link. */
-export function useShareStory(story: () => RunnerStory) {
+export function useShareStory(story: () => PublicStory) {
   const { siteUrl } = useRuntimeConfig().public
   const link = computed(() => `${siteUrl}${storyPath(story().bib)}`)
   const status = ref('')

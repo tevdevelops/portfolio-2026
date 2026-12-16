@@ -5,7 +5,7 @@
  */
 import { gsap } from 'gsap'
 import { STORY_PAUSED } from '~/composables/useStoryPlayer'
-import type { FieldData, RunnerStory } from '#shared/philly/types'
+import type { FieldData, PublicStory } from '#shared/philly/types'
 import type { CardDef } from './types'
 import CardDetail from './CardDetail.vue'
 import CardStill from './CardStill.vue'
@@ -13,7 +13,7 @@ import FinaleHeader from './FinaleHeader.vue'
 import PaceCompare from './PaceCompare.vue'
 import RaceReplay from './RaceReplay.vue'
 
-const props = defineProps<{ story: RunnerStory; field: FieldData | null; cards: CardDef[] }>()
+const props = defineProps<{ story: PublicStory; field: FieldData | null; cards: CardDef[] }>()
 defineEmits<{ replay: [] }>()
 
 // Cards opened here play on their own clock, never the story's pause state.

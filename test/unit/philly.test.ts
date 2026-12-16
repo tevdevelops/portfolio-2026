@@ -5,6 +5,7 @@ import { parseBibInput } from '../../shared/philly/input.ts'
 import { classifyPersona, halfFade } from '../../shared/philly/persona.ts'
 import { buildStories, findBiggestMove, rankBy, sanitizeSplits } from '../../shared/philly/stats.ts'
 import { formatClock, parseClock } from '../../shared/philly/time.ts'
+import { toPublicStory } from '../../shared/philly/public.ts'
 import { buildToyData, fillStorySplits, milesAt, stretchPaces } from '../../shared/philly/toys.ts'
 import type { RawRunner } from '../../shared/philly/types.ts'
 
@@ -290,5 +291,22 @@ describe('milesAt', () => {
     expect(milesAt([1000, 3000], 0, miles, 2000)).toBe(15)
     expect(milesAt([1000, 3000], 0, miles, 9999)).toBe(20)
     expect(milesAt([9, 9, 1000, 3000], 2, miles, 0)).toBe(0)
+  })
+})
+
+describe('toPublicStory', () => {
+  const { stories } = buildStories([runner(7, 14400, { firstName: 'Dee', lastName: 'Secret', city: 'Camden', state: 'NJ', age: 41 })], 2026)
+  const full = stories[0]!
+
+  it('sends the race, never the last name, age, city or state', () => {
+    const out = toPublicStory(full, { withName: true })
+    expect(out.firstName).toBe('Dee')
+    expect(out.chipSeconds).toBe(14400)
+    const json = JSON.stringify(out)
+    for (const leak of ['Secret', 'Camden', '"NJ"', 'lastName', '"age"', '"city"', '"state"']) expect(json).not.toContain(leak)
+  })
+
+  it('drops the first name for compare lookups', () => {
+    expect(toPublicStory(full, { withName: false }).firstName).toBe('')
   })
 })

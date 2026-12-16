@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { checkpointIndex, MARATHON_MILES } from '#shared/philly/checkpoints'
 import { formatPace } from '#shared/philly/time'
-import type { RunnerStory } from '#shared/philly/types'
+import type { PublicStory } from '#shared/philly/types'
 
-const props = defineProps<{ story: RunnerStory }>()
+const props = defineProps<{ story: PublicStory }>()
 const root = ref<HTMLElement | null>(null)
 
 const W = 320

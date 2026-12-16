@@ -7,20 +7,20 @@ import { CHECKPOINTS, STORY_INDICES } from '#shared/philly/checkpoints'
 import { parseBibInput } from '#shared/philly/input'
 import { formatPace } from '#shared/philly/time'
 import { stretchPaces, type MedianData } from '#shared/philly/toys'
-import type { RunnerStory } from '#shared/philly/types'
+import type { PublicStory } from '#shared/philly/types'
 
-const props = defineProps<{ story: RunnerStory }>()
+const props = defineProps<{ story: PublicStory }>()
 
 const { data: medians } = useFetch<MedianData>('/lab-assets/philly-wrapped/medians-2026.json', { server: false })
 
-const other = ref<RunnerStory | null>(null)
+const other = ref<PublicStory | null>(null)
 const otherInput = ref('')
 const otherError = ref('')
 async function loadOther() {
   const bib = parseBibInput(otherInput.value)
   if (!bib) return (otherError.value = 'Enter a bib number.')
   try {
-    other.value = await $fetch<RunnerStory>(`/api/philly-wrapped/2026/${bib}`)
+    other.value = await $fetch<PublicStory>(`/api/philly-wrapped/2026/${bib}`, { query: { for: 'compare' } })
     otherError.value = ''
     on.bib = true
   } catch {
@@ -38,7 +38,7 @@ const series = computed(() => {
   if (m && on.all) list.push({ key: 'all', label: 'Field median', color: 'var(--pw-cream)', dash: '4 6', paces: m.all })
   if (m && on.gender && m.gender[props.story.gender]) list.push({ key: 'gender', label: `Median ${genderLabel(props.story.gender).replace(/s$/, '')}`, color: '#8fa2ff', dash: '2 4', paces: m.gender[props.story.gender]! })
   if (m && on.division && m.division[props.story.division]) list.push({ key: 'division', label: `Median ${divisionLabel(props.story.division)}`, color: '#ffd166', dash: '8 4', paces: m.division[props.story.division]! })
-  if (on.bib && other.value) list.push({ key: 'bib', label: `${other.value.firstName || 'Bib'} #${other.value.bib}`, color: '#5ce1a5', paces: stretchPaces(other.value.splits) })
+  if (on.bib && other.value) list.push({ key: 'bib', label: `Bib #${other.value.bib}`, color: '#5ce1a5', paces: stretchPaces(other.value.splits) })
   return list
 })
 

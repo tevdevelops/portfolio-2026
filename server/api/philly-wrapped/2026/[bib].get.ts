@@ -1,7 +1,11 @@
-import type { RunnerStory } from '#shared/philly/types'
+import { toPublicStory } from '#shared/philly/public'
+import type { PublicStory } from '#shared/philly/types'
 
-/** One runner's story from the 2026 Philadelphia Marathon. */
-export default defineEventHandler(async (event): Promise<RunnerStory> => {
+/**
+ * One runner's 2026 Philadelphia Marathon results, trimmed to what the page shows.
+ * `?for=compare` drops the first name as well (Pace compare only needs the race).
+ */
+export default defineEventHandler(async (event): Promise<PublicStory> => {
   const bib = getRouterParam(event, 'bib') ?? ''
   if (!/^\d{1,6}$/.test(bib)) {
     throw createError({ statusCode: 400, statusMessage: 'Bib must be a number' })
@@ -12,7 +16,7 @@ export default defineEventHandler(async (event): Promise<RunnerStory> => {
     throw createError({ statusCode: 404, statusMessage: 'No runner with that bib' })
   }
 
-  // Results are final; let the CDN hold each runner for a day.
+  // Results are final; let the CDN hold each runner for a day (per URL, so per query too).
   setResponseHeader(event, 'Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800')
-  return story
+  return toPublicStory(story, { withName: getQuery(event).for !== 'compare' })
 })

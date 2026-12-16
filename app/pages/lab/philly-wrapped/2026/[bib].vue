@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FieldData, RunnerStory } from '#shared/philly/types'
+import type { FieldData, PublicStory } from '#shared/philly/types'
 
 definePageMeta({ layout: 'lab' })
 
@@ -12,7 +12,7 @@ useSiteSeo({
 })
 
 // Client-only route (see routeRules): the story and field load in the browser.
-const { data: story, error, status } = useFetch<RunnerStory>(() => `/api/philly-wrapped/2026/${bib.value}`, {
+const { data: story, error, status } = useFetch<PublicStory>(() => `/api/philly-wrapped/2026/${bib.value}`, {
   server: false,
 })
 const { data: field } = useFetch<FieldData>('/lab-assets/philly-wrapped/field-2026.json', { server: false })

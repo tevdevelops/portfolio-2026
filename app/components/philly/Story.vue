@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FieldData, RunnerStory } from '#shared/philly/types'
+import type { FieldData, PublicStory } from '#shared/philly/types'
 import { STORY_PAUSED } from '~/composables/useStoryPlayer'
 import type { CardDef } from './types'
 import CardIntro from './CardIntro.vue'
@@ -12,7 +12,7 @@ import CardPersona from './CardPersona.vue'
 import CardDnf from './CardDnf.vue'
 import Finale from './Finale.vue'
 
-const props = defineProps<{ story: RunnerStory; field: FieldData | null }>()
+const props = defineProps<{ story: PublicStory; field: FieldData | null }>()
 
 const cards = computed<CardDef[]>(() => {
   const s = props.story

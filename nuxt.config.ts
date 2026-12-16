@@ -49,13 +49,19 @@ export default defineNuxtConfig({
     fallback: 'light',
   },
   compatibilityDate: '2026-11-01',
+  routeRules: {
+    // Philly Wrapped stories load per bib in the browser; only the landing page is prerendered.
+    '/lab/philly-wrapped/2026/**': { ssr: false },
+  },
   nitro: {
     prerender: {
       crawlLinks: true,
-      routes: ['/'],
+      // Nothing links to the Philly Wrapped landing yet, so the crawler needs telling.
+      routes: ['/', '/lab/philly-wrapped'],
     },
   },
   vite: {
     plugins: [tailwindcss()],
+    optimizeDeps: { include: ['gsap', 'pixi.js'] },
   },
 })

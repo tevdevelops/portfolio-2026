@@ -25,3 +25,6 @@ logs
 
 # Private resume (contains phone number); publish a phone-free copy as tevin-rivera-resume.pdf
 public/tevin-rivera-resume-v2.pdf
+
+# Philly Wrapped full dataset (names, ages, cities); lives in Vercel Blob, never committed
+/data/

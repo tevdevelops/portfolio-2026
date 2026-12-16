@@ -18,6 +18,10 @@ _Avoid_: Part, sub-case-study
 A short summary (blurb, stack, links, year) of a smaller or older piece of work. It has no page of its own.
 _Avoid_: Portfolio item, side project (unless it is one)
 
+**Experiment**:
+A self-contained interactive piece that lives under `/lab` with its own full-bleed layout and look (for example, Philly Wrapped). It belongs to no Role. A Personal Case Study may write it up.
+_Avoid_: Demo, toy, lab piece
+
 **Earlier work**:
 The list of Projects shown on the home page.
 _Avoid_: Archive (until a dedicated Projects page exists)

@@ -47,6 +47,15 @@ useCardTimeline(root, (tl, q) => {
 .places-title {
   font-size: clamp(44px, 14cqi, calc(64px * var(--k, 1)));
 }
+/*
+ * Side by side, "STANDINGS." (about 5.8em, and it can't wrap) has to fit a text column
+ * of roughly 37% of the card, so size it from the card width rather than capping it.
+ */
+@container card (min-width: 720px) {
+  .places-title {
+    font-size: clamp(32px, 5.4cqi, calc(64px * var(--k, 1)));
+  }
+}
 .places-list {
   display: flex;
   flex-direction: column;

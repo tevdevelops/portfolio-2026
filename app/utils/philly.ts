@@ -1,4 +1,5 @@
 import { CHECKPOINTS, MARATHON_MILES, STORY_INDICES } from '#shared/philly/checkpoints'
+import type { ReplayData } from '#shared/philly/toys'
 import type { PublicStory } from '#shared/philly/types'
 
 export const PHILLY_HOME = '/lab/philly-wrapped'
@@ -9,6 +10,16 @@ export const MY_CHIP_SECONDS = 17321
 
 export function storyPath(bib: number) {
   return `${PHILLY_HOME}/2026/${bib}`
+}
+
+let replayPromise: Promise<ReplayData> | null = null
+/** The anonymous replay splits, fetched once per page load (a failed fetch can be retried). */
+export function loadReplayData() {
+  replayPromise ??= $fetch<ReplayData>('/lab-assets/philly-wrapped/replay-2026.json').catch((err) => {
+    replayPromise = null
+    throw err
+  })
+  return replayPromise
 }
 
 const numberFormat = new Intl.NumberFormat('en-US')

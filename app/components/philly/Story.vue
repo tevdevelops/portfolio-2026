@@ -5,6 +5,7 @@ import type { CardDef } from './types'
 import CardIntro from './CardIntro.vue'
 import CardFinish from './CardFinish.vue'
 import CardField from './CardField.vue'
+import CardReplay from './CardReplay.vue'
 import CardShape from './CardShape.vue'
 import CardMove from './CardMove.vue'
 import CardPlaces from './CardPlaces.vue'
@@ -26,6 +27,8 @@ const cards = computed<CardDef[]>(() => {
     { id: 'intro', title: 'Hey', component: CardIntro, motion: 2.5 },
     { id: 'finish', title: 'Finish time', component: CardFinish, motion: 3.5 },
     { id: 'field', title: 'The field', component: CardField, motion: 7 },
+    // Right after the field, so the dots that just landed get up and run.
+    { id: 'replay', title: 'Race replay', component: CardReplay, motion: 0, interactive: { seconds: 15 } },
     { id: 'shape', title: 'Race shape', component: CardShape, motion: 3.5, light: true },
     ...(s.biggestMove ? [{ id: 'move', title: 'Biggest move', component: CardMove, motion: 3 }] : []),
     { id: 'places', title: 'Standings', component: CardPlaces, motion: 2.5 },
@@ -46,6 +49,28 @@ const { index, progress, paused, manualPause, holding, go, next, prev, setDurati
 provide(STORY_PAUSED, paused)
 
 const current = computed(() => cards.value[index.value]!)
+/** The recap shows stills, so interactive cards stay out of it (it has its own replay tile). */
+const recapCards = computed(() => cards.value.filter((c) => !c.interactive))
+
+// Start the replay download early so its card is ready when the story gets there.
+onMounted(() => {
+  if (props.story.finished) loadReplayData().catch(() => {})
+})
+
+/**
+ * Touching an interactive card hands over control: the story pauses until the viewer
+ * moves on, so the card doesn't slide away mid-play.
+ */
+let handedOver = false
+function onSlideInteract(e: Event) {
+  if (!current.value.interactive || !isInteractive(e.target)) return
+  handedOver = true
+  manualPause.value = true
+}
+watch(index, () => {
+  if (handedOver) manualPause.value = false
+  handedOver = false
+})
 
 /** Reading time: the entrance plus ~200 words a minute, kept between 6 and 18 seconds. */
 const SECONDS_PER_WORD = 0.3
@@ -56,6 +81,7 @@ watch(
     if (mode.value !== 'story') return
     const i = index.value
     const card = cards.value[i]!
+    if (card.interactive) return setDuration(i, card.interactive.seconds * 1000)
     if (!Number.isFinite(card.motion)) return setDuration(i, Infinity)
     await nextTick()
     const words = (slide.value?.innerText ?? '').split(/\s+/).filter(Boolean).length
@@ -164,15 +190,17 @@ useEventListener('keydown', (e: KeyboardEvent) => {
         role="group"
         aria-roledescription="slide"
         :aria-label="`${index + 1} of ${cards.length}`"
+        @pointerdown="onSlideInteract"
+        @focusin="onSlideInteract"
       >
-        <component :is="current.component" :story="story" :field="field" />
+        <component :is="current.component" :story="story" :field="field" v-on="current.interactive ? { next } : {}" />
       </div>
     </Transition>
 
-    <p class="pw-hint" aria-hidden="true">Tap → · Hold to pause</p>
+    <p class="pw-hint" aria-hidden="true">{{ current.interactive ? 'Tap a dot · drag the clock' : 'Tap → · Hold to pause' }}</p>
   </section>
 
-  <Finale v-else :story="story" :field="field" :cards="cards" @replay="replay" />
+  <Finale v-else :story="story" :field="field" :cards="recapCards" @replay="replay" />
 </template>
 
 <style>

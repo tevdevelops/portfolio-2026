@@ -40,7 +40,6 @@ useCardTimeline(root, (tl, q) => {
 <template>
   <div ref="root" class="pw-card field-card" style="--bg: var(--pw-ink); --fg: var(--pw-cream)">
     <div class="field-head">
-      <p class="pw-label">The field</p>
       <h2 class="pw-display field-title">{{ fmt(story.totals.finishers) }} finishers.<br>One of them is you.</h2>
     </div>
 
@@ -67,6 +66,12 @@ useCardTimeline(root, (tl, q) => {
 }
 .field-title {
   font-size: clamp(34px, 10cqi, calc(48px * var(--k, 1)));
+}
+/* Side by side, "FINISHERS." can't wrap and gets ~37% of the card; size it from the card width. */
+@container card (min-width: 720px) {
+  .field-title {
+    font-size: clamp(30px, 5.4cqi, calc(48px * var(--k, 1)));
+  }
 }
 .field-stage {
   position: relative;

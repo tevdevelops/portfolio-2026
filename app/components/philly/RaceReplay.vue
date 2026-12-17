@@ -6,13 +6,19 @@
 import type { Application, Container as PixiContainer, Graphics as PixiGraphics, Particle as PixiParticle } from 'pixi.js'
 import { MARATHON_MILES, STORY_INDICES, CHECKPOINTS } from '#shared/philly/checkpoints'
 import { formatClock } from '#shared/philly/time'
-import { fillStorySplits, milesAt, type ReplayData } from '#shared/philly/toys'
+import { fillStorySplits, milesAt } from '#shared/philly/toys'
 import type { PublicStory } from '#shared/philly/types'
+import { STORY_PAUSED } from '~/composables/useStoryPlayer'
 
-const props = defineProps<{ story: PublicStory }>()
+const props = defineProps<{
+  story: PublicStory
+  /** As a story card: run the race so the runner crosses the line this many seconds in, then stop there. */
+  autoRun?: number
+}>()
 
-let replayPromise: Promise<ReplayData> | null = null
-const loadReplay = () => (replayPromise ??= $fetch<ReplayData>('/lab-assets/philly-wrapped/replay-2026.json'))
+// In the story, the replay freezes with the story until the viewer touches it; after that it's theirs.
+const storyPaused = inject(STORY_PAUSED, ref(false))
+const taken = ref(false)
 
 const host = ref<HTMLElement | null>(null)
 const motion = useLabMotion()
@@ -34,14 +40,17 @@ let app: Application | null = null
 let disposed = false
 let draw: (() => void) | null = null
 let pickAt: ((x: number, y: number) => void) | null = null
+let layout: (() => void) | null = null
+/** Where the auto-run stops: the runner's finish. Cleared once the viewer takes over. */
+let stopAt: number | null = null
 
 onMounted(async () => {
   const el = host.value
   if (!el) return
-  const [{ Application, Container, Graphics, Particle, ParticleContainer, Text }, data] = await Promise.all([import('pixi.js'), loadReplay()])
+  const [{ Application, Container, Graphics, Particle, ParticleContainer, Text }, data] = await Promise.all([import('pixi.js'), loadReplayData()])
   if (disposed) return
   const pixi = new Application()
-  await pixi.init({ resizeTo: el, backgroundAlpha: 0, antialias: true, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true })
+  await pixi.init({ width: el.clientWidth, height: el.clientHeight, backgroundAlpha: 0, antialias: true, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true })
   if (disposed) {
     pixi.destroy(true)
     return
@@ -56,12 +65,12 @@ onMounted(async () => {
   for (let i = 0; i < n; i++) last = Math.max(last, splits[i * stride + stride - 1]!)
   maxT.value = Math.ceil(last / 60) * 60
 
-  const W = el.clientWidth
-  const H = el.clientHeight
-  const rows = W < 640 ? 3 : 2
-  const rowLen = MARATHON_MILES / rows
   const pad = 16
-  const band = H / rows
+  let W = 0
+  let H = 0
+  let rows = 2
+  let rowLen = MARATHON_MILES / rows
+  let band = 0
   const lanes = new Float32Array(n)
   for (let i = 0; i < n; i++) lanes[i] = Math.random()
 
@@ -73,20 +82,35 @@ onMounted(async () => {
     }
   }
 
-  // Course: a track per row with mile markers.
-  const track = new Graphics()
-  for (let r = 0; r < rows; r++) {
-    const y = r * band + band - 12
-    track.moveTo(pad, y).lineTo(W - pad, y).stroke({ width: 1, color: 0xf6f0e4, alpha: 0.25 })
+  // Course: a track per row with mile markers, rebuilt whenever the stage changes size
+  // (in the story it mounts while the card is still settling, so the first size isn't final).
+  const course = new Container()
+  pixi.stage.addChild(course)
+  layout = () => {
+    if (el.clientWidth === W && el.clientHeight === H) return
+    W = el.clientWidth
+    H = el.clientHeight
+    pixi.renderer.resize(W, H)
+    rows = W < 640 ? 3 : 2
+    rowLen = MARATHON_MILES / rows
+    band = H / rows
+    for (const child of course.removeChildren()) child.destroy()
+    const track = new Graphics()
+    for (let r = 0; r < rows; r++) {
+      const y = r * band + band - 12
+      track.moveTo(pad, y).lineTo(W - pad, y).stroke({ width: 1, color: 0xf6f0e4, alpha: 0.25 })
+    }
+    course.addChild(track)
+    for (let mi = 0; mi <= 26; mi += rows === 3 ? 3 : 2) {
+      const p = place(Math.min(mi, MARATHON_MILES - 0.001), 0)
+      const label = new Text({ text: String(mi), style: { fontFamily: 'JetBrains Mono, monospace', fontSize: 10, fill: 0xf6f0e4 } })
+      label.alpha = 0.5
+      label.position.set(p.x - 3, Math.floor(mi / rowLen) * band + band - 10)
+      course.addChild(label)
+    }
+    draw?.()
   }
-  pixi.stage.addChild(track)
-  for (let mi = 0; mi <= 26; mi += rows === 3 ? 3 : 2) {
-    const p = place(Math.min(mi, MARATHON_MILES - 0.001), 0)
-    const label = new Text({ text: String(mi), style: { fontFamily: 'JetBrains Mono, monospace', fontSize: 10, fill: 0xf6f0e4 } })
-    label.alpha = 0.5
-    label.position.set(p.x - 3, Math.floor(mi / rowLen) * band + band - 10)
-    pixi.stage.addChild(label)
-  }
+  layout()
 
   const tex = pixi.renderer.generateTexture(new Graphics().circle(0, 0, 8).fill(0xffffff))
   const field = new ParticleContainer({ dynamicProperties: { position: true, color: true } })
@@ -166,14 +190,35 @@ onMounted(async () => {
   t.value = motion.value ? 0 : (props.story.chipSeconds ?? 0)
   draw()
   playing.value = motion.value
+  if (motion.value && props.autoRun && props.story.chipSeconds) {
+    speed.value = props.story.chipSeconds / props.autoRun
+    stopAt = props.story.chipSeconds
+  }
 })
 
+function takeOver(e: Event) {
+  if (taken.value || !(e.target instanceof Element) || !e.target.closest('button, input, [data-no-tap]')) return
+  taken.value = true
+  if (stopAt !== null) {
+    stopAt = null
+    speed.value = 300
+  }
+}
+
 watch(t, () => draw?.())
+useResizeObserver(host, () => layout?.())
 
 useRafFn(({ delta }) => {
-  if (!playing.value || !ready.value) return
-  t.value = Math.min(maxT.value, t.value + (delta / 1000) * speed.value)
-  if (t.value >= maxT.value) playing.value = false
+  if (!playing.value || !ready.value || (!taken.value && storyPaused.value)) return
+  const end = stopAt ?? maxT.value
+  t.value = Math.min(end, t.value + (delta / 1000) * speed.value)
+  if (t.value >= end) {
+    playing.value = false
+    if (stopAt !== null) {
+      stopAt = null
+      speed.value = 300
+    }
+  }
 })
 
 function onPointer(e: PointerEvent) {
@@ -193,7 +238,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="rt" data-no-tap>
+  <div class="rt" :class="{ 'rt-card': autoRun }" @pointerdown.capture="takeOver" @focusin="takeOver">
     <div class="rt-head">
       <p class="pw-label">Race replay · everyone starts together</p>
       <dl class="rt-readout">
@@ -204,14 +249,14 @@ onBeforeUnmount(() => {
       </dl>
     </div>
 
-    <div ref="host" class="rt-stage" @pointerup="onPointer">
-      <p v-if="!ready" class="pw-label rt-loading">Loading 16,636 runners…</p>
+    <div ref="host" class="rt-stage" data-no-tap @pointerup="onPointer">
+      <p v-if="!ready" class="pw-label rt-loading">Loading {{ fmt(story.totals.finishers) }} runners…</p>
       <div v-if="picked" class="rt-tip" :style="{ left: `${picked.x}px`, top: `${picked.y}px` }">
         Mile {{ picked.mile.toFixed(1) }} · finished in {{ formatClock(picked.finish) }}
       </div>
     </div>
 
-    <div class="rt-controls">
+    <div class="rt-controls" data-no-tap>
       <button type="button" class="pw-btn pw-btn-solid rt-play" :aria-label="playing ? 'Pause replay' : 'Play replay'" @click="playing = !playing">
         <Icon :name="playing ? 'lucide:pause' : 'lucide:play'" />
       </button>
@@ -253,6 +298,12 @@ onBeforeUnmount(() => {
   background: var(--pw-ink);
   color: var(--pw-cream);
 }
+/* As a story card: fills the slide, with room for the story's bars and hint. */
+.rt-card {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
 .rt-readout {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -279,7 +330,10 @@ onBeforeUnmount(() => {
   cursor: crosshair;
   touch-action: none;
 }
+/* Out of flow, so the canvas never props the stage open when it should shrink. */
 .rt-stage :deep(canvas) {
+  position: absolute;
+  inset: 0;
   display: block;
 }
 .rt-loading {

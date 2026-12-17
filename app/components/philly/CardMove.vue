@@ -50,6 +50,12 @@ useCardTimeline(root, (tl, q) => {
   font-size: clamp(64px, 19cqi, calc(112px * var(--k, 1)));
   white-space: nowrap;
 }
+/* Side by side, the number (up to "+9,999", about 3.9em) must fit its column. */
+@container card (min-width: 720px) {
+  .move-num {
+    font-size: clamp(48px, 9cqi, calc(112px * var(--k, 1)));
+  }
+}
 .move-word {
   font-size: clamp(30px, 9cqi, calc(42px * var(--k, 1)));
 }

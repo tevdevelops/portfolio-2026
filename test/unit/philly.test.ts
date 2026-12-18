@@ -6,6 +6,7 @@ import { classifyPersona, halfFade } from '../../shared/philly/persona.ts'
 import { buildStories, findBiggestMove, rankBy, sanitizeSplits } from '../../shared/philly/stats.ts'
 import { formatClock, parseClock } from '../../shared/philly/time.ts'
 import { toPublicStory } from '../../shared/philly/public.ts'
+import { crossingCounts, shareIntentUrl, shareText } from '../../shared/philly/share.ts'
 import { buildToyData, fillStorySplits, milesAt, stretchPaces } from '../../shared/philly/toys.ts'
 import type { RawRunner } from '../../shared/philly/types.ts'
 
@@ -308,5 +309,33 @@ describe('toPublicStory', () => {
 
   it('drops the first name for compare lookups', () => {
     expect(toPublicStory(full, { withName: false }).firstName).toBe('')
+  })
+})
+
+describe('share', () => {
+  const { stories } = buildStories([runner(1, 10800), runner(2, 14400), runner(3, 17321), runner(4, null, { splits: splitsFor(14400).map((t, i) => (i <= HALF ? t : null)) })], 2026)
+  const pub = (bib: number) => toPublicStory(stories.find((s) => s.bib === bib)!, { withName: true })
+
+  it('builds encoded intent URLs, link-only for Facebook and LinkedIn', () => {
+    const args = { text: 'I ran 4:48:41 & lived', url: 'https://example.com/lab/philly-wrapped/2026/3' }
+    const x = new URL(shareIntentUrl('x', args))
+    expect(x.origin + x.pathname).toBe('https://x.com/intent/post')
+    expect(x.searchParams.get('text')).toBe(args.text)
+    expect(x.searchParams.get('url')).toBe(args.url)
+    expect(new URL(shareIntentUrl('bluesky', args)).searchParams.get('text')).toBe(`${args.text} ${args.url}`)
+    expect(new URL(shareIntentUrl('whatsapp', args)).searchParams.get('text')).toBe(`${args.text} ${args.url}`)
+    expect(new URL(shareIntentUrl('facebook', args)).searchParams.get('u')).toBe(args.url)
+    expect(shareIntentUrl('linkedin', args)).not.toContain('lived')
+  })
+
+  it('writes a finisher line with time and beat percent, and a DNF line with the furthest point', () => {
+    expect(shareText(pub(3))).toMatch(/^I ran the Philly Marathon in 4:48:41 and beat \d+% of finishers\./)
+    expect(shareText(pub(4))).toBe('I made it to Half at the Philly Marathon. My race, replayed:')
+  })
+
+  it('counts who was home and who was still running at a time', () => {
+    const replay = { miles: [13.1, 26.2], stride: 2, splits: [5000, 10800, 7000, 14400, 8000, 17321] }
+    expect(crossingCounts(replay, 17321)).toEqual({ home: 2, out: 0 })
+    expect(crossingCounts(replay, 14400)).toEqual({ home: 1, out: 1 })
   })
 })

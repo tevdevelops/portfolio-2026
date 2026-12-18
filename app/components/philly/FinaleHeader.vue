@@ -1,11 +1,12 @@
 <script setup lang="ts">
-// Recap header: who and how fast, plus save, share, replay and start over.
+// Recap header: who and how fast, plus share, replay and start over.
 import { formatClock } from '#shared/philly/time'
 import type { PublicStory } from '#shared/philly/types'
+import ShareSheet from './ShareSheet.vue'
 
-const props = defineProps<{ story: PublicStory; tone?: 'light' | 'dark' }>()
+defineProps<{ story: PublicStory; tone?: 'light' | 'dark' }>()
 defineEmits<{ replay: [] }>()
-const { status, saving, saveImage, copyLink } = useShareStory(() => props.story)
+const sheet = ref<{ open: () => void } | null>(null)
 </script>
 
 <template>
@@ -15,14 +16,13 @@ const { status, saving, saveImage, copyLink } = useShareStory(() => props.story)
       <p class="pw-display pw-num fh-time">{{ formatClock(story.chipSeconds ?? 0) }}</p>
     </div>
     <div class="fh-actions">
-      <button type="button" class="pw-btn pw-btn-solid" :disabled="saving" @click="saveImage">
-        <Icon name="lucide:download" /> {{ saving ? 'Rendering…' : 'Save image' }}
+      <button type="button" class="pw-btn pw-btn-solid" aria-haspopup="dialog" @click="sheet?.open()">
+        <Icon name="lucide:share-2" /> Share
       </button>
-      <button type="button" class="pw-btn" @click="copyLink"><Icon name="lucide:link" /> Copy link</button>
       <button type="button" class="pw-btn" @click="$emit('replay')"><Icon name="lucide:rotate-ccw" /> Watch again</button>
       <NuxtLink :to="PHILLY_HOME" class="pw-btn">Another runner</NuxtLink>
     </div>
-    <p class="fh-status" role="status">{{ status }}</p>
+    <ShareSheet ref="sheet" :story="story" />
   </header>
 </template>
 
@@ -52,13 +52,6 @@ const { status, saving, saveImage, copyLink } = useShareStory(() => props.story)
   background: var(--pw-orange);
   border-color: var(--pw-orange);
   color: var(--pw-ink);
-}
-.fh-status {
-  flex-basis: 100%;
-  min-height: 1em;
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
 }
 @media (min-width: 900px) {
   .fh {
